@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ندوة الفنانة رباب نمر | القبعة البيضاء</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@300;600;900&display=swap');
+
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #d4af37; /* ذهبي */
+            --bg-color: #fdfbf7; /* أبيض كريمي */
+            --text-color: #333;
+            --slide-bg: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-image: radial-gradient(#d4af37 1px, transparent 1px);
+            background-size: 40px 40px; /* تأثير التنقيط الخفيف */
+        }
+
+        /* حاوية العرض */
+        .presentation-container {
+            width: 90%;
+            max-width: 1200px;
+            height: 85vh;
+            background: var(--slide-bg);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid var(--accent-color);
+        }
+
+        /* الشرائح */
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.8s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            display: flex;
+            flex-direction: column;
+            padding: 40px;
+            background: linear-gradient(135deg, #fff 0%, #f9f9f9 100%);
+            z-index: 1;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0);
+            z-index: 2;
+        }
+
+        .slide.prev {
+            transform: translateX(-100%);
+            opacity: 0;
+        }
+
+        /* عناصر التصميم الفني */
+        .art-element {
+            position: absolute;
+            opacity: 0.1;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .circle-pattern {
+            top: -50px;
+            left: -50px;
+            width: 300px;
+            height: 300px;
+            border: 2px solid var(--accent-color);
+            border-radius: 50%;
+            animation: rotate 20s linear infinite;
+        }
+
+        .line-pattern {
+            bottom: 20px;
+            right: 20px;
+            width: 200px;
+            height: 2px;
+            background: var(--primary-color);
+            transform: rotate(-45deg);
+        }
+
+        /* المحتوى */
+        h1, h2 {
+            font-family: 'Amiri', serif;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            position: relative;
+            display: inline-block;
+        }
+
+        h1::after, h2::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            right: 0;
+            width: 60%;
+            height: 3px;
+            background: var(--accent-color);
+            border-radius: 2px;
+        }
+
+        h1 { font-size: 3.5rem; text-align: center; width: 100%; }
+        h2 { font-size: 2.5rem; }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            height: 100%;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .text-content {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            background: rgba(255,255,255,0.8);
+            padding: 20px;
+            border-right: 4px solid var(--accent-color);
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .visual-content {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .abstract-art {
+            width: 300px;
+            height: 300px;
+            position: relative;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .abstract-circle {
+            position: absolute;
+            border-radius: 50%;
+            border: 2px solid var(--primary-color);
+        }
+
+        .c1 { width: 100%; height: 100%; top: 0; left: 0; border-color: var(--accent-color); }
+        .c2 { width: 70%; height: 70%; top: 15%; left: 15%; border-style: dashed; animation: rotate 10s linear infinite reverse; }
+        .c3 { width: 40%; height: 40%; top: 30%; left: 30%; background: var(--primary-color); opacity: 0.1; }
+
+        ul {
+            list-style: none;
+            padding-right: 20px;
+        }
+
+        ul li {
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        ul li::before {
+            content: '•';
+            color: var(--accent-color);
+            font-size: 1.5rem;
+            position: absolute;
+            right: -25px;
+            top: -5px;
+        }
+
+        /* أزرار التحكم */
+        .controls {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+            display: flex;
+            gap: 20px;
+        }
+
+        button {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 30px;
+            transition: 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        button:hover {
+            background: var(--accent-color);
+            transform: translateY(-3px);
+        }
+
+        .slide-number {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-family: 'Amiri', serif;
+            font-size: 1.2rem;
+            color: var(--accent-color);
+            z-index: 100;
+        }
+
+        /* Animations */
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* تنسيقات خاصة للشريحة الأولى */
+        .intro-slide {
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: linear-gradient(rgba(44, 62, 80, 0.9), rgba(44, 62, 80, 0.9)), url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDQwIDQwIj48ZyBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxwYXRoIGQ9Ik0wIDQwaDQwVjBIMHY0MHptMjAtMjBWMjBoMjB2MjBIMjBWMjB6TTAgMjBoMjB2MjBIMFYyMHoiIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4wNSIvPjwvZz48L3N2Zz4=');
+            color: white;
+        }
+        
+        .intro-slide h1 {
+            color: var(--accent-color);
+            font-size: 4rem;
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.5);
+        }
+        
+        .intro-slide p {
+            font-size: 1.5rem;
+            margin-top: 20px;
+            font-family: 'Amiri', serif;
+        }
+
+        .strategy-card {
+            background: #fff;
+            border: 1px solid #eee;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+        .strategy-card:hover {
+            border-color: var(--accent-color);
+            transform: scale(1.02);
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="presentation-container">
+    <div class="slide-number" id="slideNum">1 / 8</div>
+
+    <!-- الشريحة 1: المقدمة -->
+    <div class="slide intro-slide active">
+        <div class="art-element circle-pattern" style="border-color: rgba(255,255,255,0.2);"></div>
+        <h1>القبعة البيضاء</h1>
+        <p>ندوة فنية حول أعمال الفنانة د. رباب نمر</p>
+        <p style="font-size: 1rem; margin-top: 30px; opacity: 0.8;">توظيف استراتيجيات التدريس الحديثة في تحليل الفن المعاصر</p>
+    </div>
+
+    <!-- الشريحة 2: السيرة الذاتية -->
+    <div class="slide">
+        <div class="art-element circle-pattern"></div>
+        <h2>المسيرة الفنية: د. رباب نمر</h2>
+        <div class="content-grid">
+            <div class="text-content">
+                <ul>
+                    <li><strong>النشأة:</strong> الإسكندرية (أثرت على مخزونها البصري بالبحر والرموز).</li>
+                    <li><strong>الأكاديمية:</strong> دكتوراه في الفنون من أكاديمية روما بإيطاليا.</li>
+                    <li><strong>المسار المهني:</strong> أستاذة ورئيسة قسم الرسم والتصوير بكلية التربية الفنية - جامعة حلوان.</li>
+                    <li><strong>المشاركات:</strong> بينالي الإسكندرية، ومتحف الفن المصري الحديث.</li>
+                </ul>
+            </div>
+            <div class="visual-content">
+                <div class="abstract-art">
+                    <div class="abstract-circle c1"></div>
+                    <div class="abstract-circle c2"></div>
+                    <div class="abstract-circle c3"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- الشريحة 3: المفردات التشكيلية -->
+    <div class="slide">
+        <div class="art-element line-pattern"></div>
+        <h2>اللغة البصرية والأسلوب</h2>
+        <div class="content-grid">
+            <div class="visual-content">
+                <!-- محاكاة فنية للخطوط الدقيقة -->
+                <svg width="300" height="300" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="40" stroke="#2c3e50" stroke-width="0.5" fill="none" />
+                    <circle cx="50" cy="50" r="30" stroke="#d4af37" stroke-width="0.5" fill="none" stroke-dasharray="2,2" />
+                    <path d="M20 20 Q50 50 80 20" stroke="#2c3e50" stroke-width="1" fill="none" />
+                    <circle cx="30" cy="40" r="5" fill="#2c3e50" />
+                    <circle cx="70" cy="40" r="5" fill="#2c3e50" />
+                </svg>
+            </div>
+            <div class="text-content">
+                <ul>
+                    <li><strong>الرموز الثابتة:</strong> السمكة، القطة، المركب، الطائر.</li>
+                    <li><strong>الشخوص:</strong> وجوه دائرية، عيون واسعة صريحة.</li>
+                    <li><strong>التقنية:</strong> خطوط دقيقة جداً، تفاصيل زخرفية، حبر شيني وألوان هادئة.</li>
+                    <li><strong>الفلسفة:</strong> سكون سريالي، توازن بين الكتل والمساحات.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- الشريحة 4: الاستراتيجية الأولى (العصف الذهني) -->
+    <div class="slide">
+        <h2>أولاً: استراتيجية العصف الذهني</h2>
+        <div class="content-grid">
+            <div class="text-content">
+                <p><strong>المفهوم:</strong> استثارة العقل لإنتاج أفكار إبداعية دون نقد فوري.</p>
+                <br>
+                <div class="strategy-card">
+                    <strong>دور رباب نمر:</strong> تحويل المفاهيم المجردة إلى أفكار ملموسة، وجعل الطالب منتجاً للفكرة.
+                </div>
+                <div class="strategy-card">
+                    <strong>في التربية الفنية:</strong> ابتكار حلول تصميمية غير نمطية، والتعبير الذاتي الحر.
+                </div>
+                <div class="strategy-card">
+                    <strong>القواعد:</strong> منع النقد، حرية التفكير، الكم قبل الكيف.
+                </div>
+            </div>
+            <div class="visual-content">
+                <div style="text-align: center;">
+                    <h3 style="color:var(--accent-color)">💡</h3>
+                    <p>توليد الأفكار ➔ الفرز ➔ التقييم</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- الشريحة 5: الاستراتيجية الثانية (لعب الأدوار) -->
+    <div class="slide">
+        <h2>ثانياً: استراتيجية لعب الأدوار</h2>
+        <div class="content-grid">
+            <div class="visual-content">
+                <div class="abstract-art" style="width: 200px; height: 200px;">
+                    <div class="abstract-circle c1" style="border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;"></div>
+                </div>
+            </div>
+            <div class="text-content">
+                <p><strong>كيف استخدمتها رباب نمر؟</strong></p>
+                <ul>
+                    <li><strong>تحويل الطالب لشخصية:</strong> تخيل نفسه عنصرًا داخل اللوحة (شجرة، طائر).</li>
+                    <li><strong>ربط الفن بالمشاعر:</strong> "لو كنت هذه الشخصية، ماذا أشعر؟" وترجمة الإحساس لألوان وخطوط.</li>
+                    <li><strong>التفاعل الجماعي:</strong> تمثيل مشهد ثم رسمه، مما يخلق حياة وإحساساً بالعمل.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- الشريحة 6: الاستراتيجية الثالثة (التعلم التعاوني) -->
+    <div class="slide">
+        <h2>ثالثاً: التعلم التعاوني</h2>
+        <div class="content-grid">
+            <div class="text-content">
+                <p><strong>الهدف:</strong> فك شفرات عالم رباب نمر عبر العمل الجماعي.</p>
+                <br>
+                <div class="strategy-card">
+                    <strong>تقسيم الأدوار:</strong>
+                    <ul>
+                        <li>المحلل البصري (استخراج الرموز).</li>
+                        <li>التقني (شرح الخطوط والتنقيط).</li>
+                        <li>المؤرخ (ربط العمل بالسيرة).</li>
+                        <li>المنسق (دمج الأفكار).</li>
+                    </ul>
+                </div>
+                <div class="strategy-card">
+                    <strong>النتيجة:</strong> لوحة تكاملية تدرك أن الدقة والتكرار أسهل بالتعاون.
+                </div>
+            </div>
+            <div class="visual-content">
+                <svg width="250" height="250" viewBox="0 0 100 100">
+                    <circle cx="30" cy="30" r="15" fill="#d4af37" opacity="0.5"/>
+                    <circle cx="70" cy="30" r="15" fill="#2c3e50" opacity="0.5"/>
+                    <circle cx="50" cy="70" r="15" fill="#d4af37" opacity="0.5"/>
+                    <line x1="30" y1="30" x2="50" y2="70" stroke="#333" />
+                    <line x1="70" y1="30" x2="50" y2="70" stroke="#333" />
+                    <line x1="30" y1="30" x2="70" y2="30" stroke="#333" />
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- الشريحة 7: فلسفة الحوار وحل المشكلات -->
+    <div class="slide">
+        <h2>فلسفة الحوار وحل المشكلات</h2>
+        <div class="content-grid">
+            <div class="text-content">
+                <p><strong>الحوار البصري:</strong> علاقة الإنسان بالطبيعة، ومحاورة التراث بأسلوب معاصر.</p>
+                <hr style="margin: 15px 0; border: 0; border-top: 1px dashed #ccc;">
+                <p><strong>استراتيجية حل المشكلات لدى الفنانة:</strong></p>
+                <ol style="padding-right: 20px; font-size: 0.9rem;">
+                    <li>تحديد المشكلة (صعوبة التعبير عن المعاصر).</li>
+                    <li>تحليل الأسباب (الحاجة لتجديد الأفكار).</li>
+                    <li>اختيار الحل (الابتكار مع الحفاظ على الهوية).</li>
+                    <li>التنفيذ (دمج الرموز التراثية بتقنيات حديثة).</li>
+                </ol>
+            </div>
+            <div class="visual-content">
+                <div style="font-family: 'Amiri'; font-size: 5rem; color: var(--accent-color);">؟ ⇄ !</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- الشريحة 8: الخاتمة -->
+    <div class="slide intro-slide" style="background: var(--primary-color);">
+        <h1>شكراً لحسن استماعكم</h1>
+        <p>فن رباب نمر.. مدرسة للإبداع والتأمل</p>
+        <p style="font-size: 1rem; margin-top: 50px;">إعداد وعرض: ندوة القبعة البيضاء</p>
+    </div>
+
+    <!-- أزرار التحكم -->
+    <div class="controls">
+        <button onclick="changeSlide(-1)">السابق</button>
+        <button onclick="changeSlide(1)">التالي</button>
+    </div>
+</div>
+
+<script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const slideNumDisplay = document.getElementById('slideNum');
+
+    function changeSlide(direction) {
+        slides[currentSlide].classList.remove('active');
+        
+        if (direction === 1) {
+            slides[currentSlide].classList.add('prev');
+            slides[currentSlide].classList.remove('next');
+        } else {
+            slides[currentSlide].classList.remove('prev');
+        }
+
+        currentSlide += direction;
+
+        if (currentSlide >= slides.length) currentSlide = 0;
+        if (currentSlide < 0) currentSlide = slides.length - 1;
+
+        slides[currentSlide].classList.add('active');
+        slides[currentSlide].classList.remove('prev');
+        
+        slideNumDisplay.textContent = (currentSlide + 1) + ' / ' + slides.length;
+    }
+
+    // دعم لوحة المفاتيح
+    document.addEventListener('keydown', function(event) {
+        if (event.key === "ArrowLeft") {
+            changeSlide(1); // في العربي اليسار يعني التالي
+        } else if (event.key === "ArrowRight") {
+            changeSlide(-1);
+        }
+    });
+</script>
+
+</body>
+</html>
